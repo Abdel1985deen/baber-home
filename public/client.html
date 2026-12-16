@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baber home BH</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e0e0e"><link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="s.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"></head><body><div class="w">
+<div class="pr"><img src="logo.svg" alt="Baber home BH"><div><b>Baber home BH</b><div class="m">Votre coiffeur, chez vous · partout au Bénin</div></div></div>
+<div id="au" class="h"><div class="c"><b>Votre numéro de téléphone</b><div class="m">Nous vous envoyons un code par SMS. Votre numéro n’est jamais montré au coiffeur.</div>
+<div id="s1"><input id="ct" type="tel" inputmode="tel" placeholder="Ex : 01 97 00 00 00"><button class="b" id="ca">Recevoir mon code par SMS</button></div>
+<div id="s2" class="h"><div class="m" id="sm"></div><input id="cc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres"><button class="b" id="cv">Valider</button><button class="b o" id="cx">Changer de numéro</button></div><div id="ce" class="e"></div></div></div>
+<div id="a" class="h"><div id="hi" class="m" style="margin:10px 0 4px"></div><div id="hist" style="margin-bottom:6px"></div><div class="g" style="margin-top:10px"><button class="b" id="gF">Baber Femme</button><button class="b o" id="gH">Baber Homme</button></div>
+<div class="c"><input id="sq" placeholder="🔍 Rechercher un style (knotless, fade, twists…)"><div id="cats" style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px"></div><div id="list" class="grid"></div></div>
+<div class="c"><button class="b o" type="button" id="loc">📍 Utiliser ma position</button><select id="dep"></select><select id="com"></select><select id="qt"></select><input id="qx" class="h" placeholder="Écrivez votre quartier"><input id="adr" placeholder="Repère (ex : près du marché, portail bleu)"><label><input type="checkbox" id="urg"> Urgent (moins d’1 h) +1 000 F</label><div class="m" id="gs">Localisation en cours…</div></div>
+<div class="c"><div id="pr" class="t">Choisissez un style</div><div class="m">Le déplacement (dès 500 F) dépend du coiffeur le plus proche. Paiement Mobile Money au coiffeur à la fin de la prestation.</div><button class="b" id="go">Demander un coiffeur</button><div id="er" class="e"></div></div></div>
+<div id="b" class="h"><div class="c"><div class="t" id="st"></div><div class="m" id="tot"></div>
+<div id="pc" class="pr h" style="margin-top:10px"><img id="pi" alt=""><div><b id="pn"></b><div id="eta" class="t"></div></div></div>
+<div id="cd" class="t" style="margin-top:8px"></div><div id="map" class="h"></div></div>
+<div class="c"><b>Messagerie</b><div id="chat"></div><input id="msg" placeholder="Écrire un message…"><button class="b o" id="send">Envoyer</button></div>
+<button class="b h" id="pay"></button><button class="b h" id="fin">Confirmer que la coiffure est terminée</button><button class="b h" id="nv">Nouvelle demande</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><script src="lieux.js"></script><script src="app.js"></script><script>
+if(location.search.includes('reset')){localStorage.clear();location.replace('/client.html')}
+window.onerror=(m)=>{const d=document.createElement('div');d.className='e';d.style.padding='8px';d.textContent='Erreur : '+m;document.body.prepend(d)};
+let cid=localStorage.cid,reg=false,g='F',sel='',cat='',q='',CAT=[],pos=JSON.parse(localStorage.pos||'null'),rid=localStorage.rid,map,mc,mp;if(!rid)pos=null;
+const dur=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';
+function draw(){const L=CAT.filter(s=>s.s==g),cs=[...new Set(L.map(s=>s.c))];
+ $('cats').innerHTML=['Tous',...cs].map(x=>{const v=x=='Tous'?'':x;return `<button class="chip${v==cat?' on':''}" data-c="${esc(v)}">${esc(x)}</button>`}).join('');
+ const V=L.filter(s=>(!cat||s.c==cat)&&(!q||nz(s.n+' '+s.c).includes(nz(q))));
+ $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b><span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
+ const S=CAT.find(s=>s.id==sel);$('pr').textContent=S?S.n+' : '+F(S.p+($('urg').checked?1000:0))+' + déplacement':'Choisissez un style'}
+J('/api/catalog').then(c=>{CAT=c;draw()});
+const LI=lieux({dep:'dep',com:'com',qt:'qt',qx:'qx'});
+async function loc(){$('gs').textContent='Recherche de votre position…';const p=await detect(LI);if(p){pos=p;localStorage.pos=JSON.stringify(p);$('gs').textContent='Position détectée ✓ Vérifiez votre commune et votre quartier'}else $('gs').textContent='Position non détectée : choisissez votre commune et votre quartier'}
+$('loc').onclick=loc;['dep','com','qt'].forEach(i=>$(i).addEventListener('change',e=>{if(e.isTrusted){pos=null;localStorage.removeItem('pos')}}));if(cid&&!rid)loc();
+$('list').onclick=e=>{const b=e.target.closest('.sc');if(b){sel=b.dataset.i;draw()}};$('urg').onchange=draw;$('cats').onclick=e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;draw()}};$('sq').oninput=()=>{q=$('sq').value;draw()};
+$('gF').onclick=()=>{g='F';sel='';cat='';q='';$('sq').value='';$('gF').className='b';$('gH').className='b o';draw()};$('gH').onclick=()=>{g='H';sel='';cat='';q='';$('sq').value='';$('gH').className='b';$('gF').className='b o';draw()};
+$('go').onclick=async()=>{$('er').textContent='';if(!sel)return $('er').textContent='Choisissez un style';const a=LI.get();if(!pos){if(!a.com)return $('er').textContent='Choisissez votre commune et votre quartier (ou activez le GPS)';try{const g=await J('/api/geocode?q='+encodeURIComponent((a.qt?a.qt+', ':'')+a.com+', Bénin'));pos=[g.lat,g.lng]}catch(e){return $('er').textContent='Adresse introuvable : activez le GPS'}}localStorage.pos=JSON.stringify(pos);
+ try{const r=await J('/api/req',{s:sel,urgent:$('urg').checked,lat:pos[0],lng:pos[1],adresse:[a.qt,a.com,$('adr').value].filter(Boolean).join(', '),client:cid});rid=localStorage.rid=r.id;tick()}catch(e){$('er').textContent=e.message}};
+function mapUp(r){if(!r.pro||!r.pro.lat||!pos)return;$('map').classList.remove('h');if(!map){map=L.map('map').setView(pos,14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);mc=L.marker(pos).addTo(map).bindPopup('Vous');mp=L.circleMarker([r.pro.lat,r.pro.lng],{radius:9,color:'#d4a937',fillOpacity:1}).addTo(map);map.fitBounds([pos,[r.pro.lat,r.pro.lng]],{padding:[30,30]})}else mp.setLatLng([r.pro.lat,r.pro.lng])}
+async function tick(){if(!rid)return;try{const r=await J('/api/req/'+rid);$('a').classList.add('h');$('b').classList.remove('h');
+ $('st').textContent={pending:'Recherche d’un coiffeur près de vous…',accepted:'Votre coiffeur est en route',started:'Prestation en cours',done:'Terminé. Merci !'}[r.status];$('tot').textContent=r.style+' · Total '+F(r.total);
+ $('pc').classList.toggle('h',!r.pro);if(r.pro){$('pi').src=r.pro.photo;$('pn').textContent=r.pro.pseudo;$('eta').textContent=r.status=='accepted'&&r.eta?'Arrivée dans ~'+r.eta+' min':''}
+ $('cd').textContent=r.status=='accepted'?(r.paid?'Payé ✓ Code à donner à l’arrivée : '+r.code:'Payez pour confirmer le coiffeur et recevoir votre code'):'';$('pay').classList.toggle('h',!(r.status=='accepted'&&!r.paid));$('pay').textContent='Payer '+F(r.total)+' (Mobile Money)';$('fin').classList.toggle('h',r.status!='started');$('nv').classList.toggle('h',r.status!='done');
+ $('chat').innerHTML=chatHtml(r.msgs,'c');mapUp(r)}catch(e){if(e.message=='introuvable'){localStorage.removeItem('rid');rid=null;$('b').classList.add('h');gate();hello()}}}
+$('send').onclick=async()=>{const t=$('msg').value.trim();if(t){$('msg').value='';await J('/api/req/'+rid+'/msg',{f:'c',t});tick()}};
+$('pay').onclick=async()=>{try{const r=await J('/api/req/'+rid+'/pay',{});r.url?location.href=r.url:tick()}catch(e){alert(e.message)}};
+$('fin').onclick=async()=>{await J('/api/req/'+rid+'/done',{});tick()};$('nv').onclick=()=>{localStorage.removeItem('rid');location.reload()};
+function gate(){if(rid)return;$('au').classList.toggle('h',!!cid);$('a').classList.toggle('h',!cid)}
+async function hello(){if(!cid)return;$('hi').innerHTML='Connecté : <b>'+esc(localStorage.cn||'')+'</b> · <a href="#" id="lo" style="color:#d4a937">Déconnexion</a>';$('lo').onclick=e=>{e.preventDefault();localStorage.removeItem('cid');localStorage.removeItem('rid');location.reload()};
+ try{const h=await J('/api/client/'+cid);$('hist').innerHTML=h.hist.length?'<b>Mes dernières coiffures</b>'+h.hist.map(x=>`<div class="m">${esc(x.style)} · ${F(x.total)} · ${{pending:'en attente',accepted:'accepté',started:'en cours',done:'terminé'}[x.status]}</div>`).join(''):''}catch(e){if(e.message=='introuvable'){localStorage.removeItem('cid');cid=null;gate()}}}
+$('ca').onclick=async()=>{$('ce').textContent='';try{const r=await J('/api/client/otp',{tel:$('ct').value});$('s1').classList.add('h');$('s2').classList.remove('h');$('sm').textContent=r.test?'MODE TEST : le code s’affiche dans Termux.':'Code envoyé par SMS au '+$('ct').value}catch(e){$('ce').textContent=e.message}};
+$('cv').onclick=async()=>{try{const r=await J('/api/client/verify',{tel:$('ct').value,code:$('cc').value});cid=localStorage.cid=r.id;localStorage.cn=r.tel;gate();hello();loc()}catch(e){$('ce').textContent=e.message}};
+$('cx').onclick=()=>{$('s2').classList.add('h');$('s1').classList.remove('h');$('ce').textContent=''};
+gate();hello();tick();setTimeout(()=>{if(['au','a','b'].every(i=>$(i).classList.contains('h'))){localStorage.removeItem('rid');rid=null;gate()}},3000);setInterval(tick,3000);'serviceWorker' in navigator&&navigator.serviceWorker.register('sw.js');
+</script></body></html>

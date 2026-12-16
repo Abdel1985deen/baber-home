@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Baber home BH · Coiffure à domicile au Bénin</title>
+<meta name="theme-color" content="#0b0b0b"><link rel="manifest" href="manifest.json"><link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#d4a937;--g2:#f7e48b;--bg:#0b0b0b;--tx:#f3efe4;--mu:#a79f8c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Poppins,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+h1,h2,h3,.wm{font-family:'Playfair Display',Georgia,serif}a{color:inherit;text-decoration:none}
+.gold{background:linear-gradient(120deg,var(--g2),var(--g) 50%,#8a6a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* logo animé */
+.ring{stroke-dasharray:610;stroke-dashoffset:610;animation:dr 1.8s .1s ease-out forwards}.ring2,.sc{opacity:0;animation:fi 1s 1.3s forwards}
+.roof{stroke-dasharray:150;stroke-dashoffset:150;animation:dr 1s .9s ease-out forwards}
+.b1,.b2{transform-box:view-box;transform-origin:100px 112px;animation:c1 2.6s 2.6s ease-in-out infinite}.b2{animation-name:c2}
+.spark{transform-box:fill-box;transform-origin:center;opacity:0;animation:tw 2.4s 2s infinite}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fi{to{opacity:1}}@keyframes c1{0%,100%{transform:rotate(0)}35%,55%{transform:rotate(8deg)}}@keyframes c2{0%,100%{transform:rotate(0)}35%,55%{transform:rotate(-8deg)}}@keyframes tw{0%,100%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1)}}
+/* splash */
+#splash{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 36%,#1f1a0a,#050505 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}#splash .lg{width:min(62vw,260px);filter:drop-shadow(0 0 30px rgba(212,169,55,.35))}
+.wm{font-size:34px;letter-spacing:7px;margin:18px 0 0;font-weight:700;display:flex;gap:2px}.wm span{opacity:0;transform:translateY(14px);animation:up .7s forwards}.wm.h2{font-size:22px;letter-spacing:14px;margin-top:2px;color:var(--tx)}
+@keyframes up{to{opacity:1;transform:none}}.tag{color:var(--mu);font-size:13px;letter-spacing:2px;margin:10px 0 0;opacity:0;animation:up .8s 2.4s forwards}
+.pw{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--mu);letter-spacing:1px;opacity:0;animation:up .8s 2.8s forwards}.pw b{color:var(--g);letter-spacing:2px}
+.skip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:18px;font-size:13px;color:var(--mu)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:rgba(11,11,11,.82);backdrop-filter:blur(10px);border-bottom:1px solid #2a2415}
+nav img{width:38px;height:38px}nav b{font-family:'Playfair Display',serif;font-size:18px;letter-spacing:2px}nav a.pro{margin-left:auto;font-size:13px;color:var(--g);border:1px solid #4a3f1c;padding:7px 12px;border-radius:20px}
+/* slider */
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 20%,#241d0b,#0b0b0b 70%)}.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.25;background:var(--g);animation:fl 9s ease-in-out infinite}.blob.a{width:180px;height:180px;left:-50px;top:40px}.blob.b{width:140px;height:140px;right:-40px;bottom:60px;animation-delay:-4s}@keyframes fl{50%{transform:translate(20px,-30px)}}
+.trk{display:flex;transition:transform .7s cubic-bezier(.6,.05,.2,1)}.sl{flex:0 0 100%;padding:26px 24px 8px;text-align:center;min-height:470px}
+.vis{width:min(64vw,250px);height:min(64vw,250px);margin:0 auto 10px;display:flex;align-items:center;justify-content:center}.vis svg{width:100%;height:100%}
+.sl h2{font-size:28px;line-height:1.2;margin:6px 0 8px}.sl p{color:var(--mu);margin:0 auto;max-width:340px;font-size:15px}
+.dots{display:flex;justify-content:center;gap:8px;padding:8px 0 22px;position:relative}.dots i{width:8px;height:8px;border-radius:8px;background:#4a4228;transition:.4s}.dots i.on{width:26px;background:var(--g)}
+.dr{stroke-dasharray:300;animation:dr 3s ease-in-out infinite alternate}.pulse{transform-box:fill-box;transform-origin:center;animation:pl 2s ease-out infinite}@keyframes pl{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+/* sections */
+section{padding:34px 18px}.ti{font-size:26px;margin:0 0 4px;text-align:center}.su{color:var(--mu);text-align:center;margin:0 0 22px;font-size:14px}
+.steps{display:grid;gap:12px;max-width:520px;margin:auto}.card{background:linear-gradient(160deg,#1d1810,#111);border:1px solid #3a3320;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.n{flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g2),#8a6a12);color:#111;font-weight:700;display:flex;align-items:center;justify-content:center}.card b{display:block;font-size:16px}.card span{color:var(--mu);font-size:14px}
+.tr{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}.tc{flex:0 0 150px;scroll-snap-align:start;background:#141109;border:1px solid #3a3320;border-radius:16px;overflow:hidden}.tc img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222}.tc b{display:block;font-size:13px;padding:8px 10px 0;line-height:1.25}.tc span{display:block;color:var(--g);font-weight:600;font-size:13px;padding:2px 10px 10px}
+.cta{max-width:520px;margin:auto;text-align:center;background:linear-gradient(145deg,#2a220d,#0f0d06);border:1px solid #5a4a1c;border-radius:22px;padding:28px 20px}.cta h2{margin:0 0 8px;font-size:25px}.cta p{color:var(--mu);margin:0 0 16px;font-size:14px}
+.btn{display:inline-block;padding:14px 26px;border-radius:30px;font-weight:600;background:linear-gradient(120deg,var(--g2),var(--g) 55%,#a37d14);color:#111;box-shadow:0 8px 24px rgba(212,169,55,.28)}.btn.o{background:none;border:1px solid var(--g);color:var(--g);box-shadow:none}
+footer{text-align:center;padding:26px 18px 12px;color:var(--mu);font-size:13px;border-top:1px solid #231e0f}footer b{color:var(--g)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#0b0b0b 70%,transparent)}.bar a{display:block;text-align:center;width:100%;max-width:520px;margin:auto}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}.rv.in{opacity:1;transform:none}
+</style></head><body>
+<div id="splash"><span class="skip">Passer ›</span><div class="lg" id="sl"></div><h1 class="wm gold" id="w1"></h1><h1 class="wm h2" id="w2"></h1><p class="tag">COIFFURE À DOMICILE · BÉNIN</p><div class="pw">Powered by <b>ALTECHINNOV</b></div></div>
+<nav><img src="logo.svg" alt=""><b class="gold">BABER HOME</b><a class="pro" href="/pro.html">Espace coiffeur</a></nav>
+<div class="hero"><i class="blob a"></i><i class="blob b"></i>
+<div class="trk" id="trk">
+<div class="sl"><div class="vis" id="hl"></div><h2>Votre coiffeur,<br><span class="gold">chez vous</span></h2><p>Coiffeurs et coiffeuses professionnels, partout au Bénin, jusqu’à votre porte.</p></div>
+<div class="sl"><div class="vis"><svg viewBox="0 0 200 200" fill="none" stroke="#d4a937" stroke-width="7" stroke-linecap="round"><path class="dr" d="M70 20c50 25 50 55 0 80s-50 55 0 80"/><path class="dr" d="M130 20c-50 25-50 55 0 80s50 55 0 80" style="animation-delay:.4s"/><path class="dr" d="M100 14v172" stroke="#f7e48b" stroke-width="4" style="animation-delay:.8s"/></svg></div><h2>129 styles<br><span class="gold">Femme &amp; Homme</span></h2><p>Knotless, Fulani, fades, twists, locks… Choisissez, le prix s’affiche tout de suite.</p></div>
+<div class="sl"><div class="vis"><svg viewBox="0 0 200 200" fill="none" stroke="#d4a937" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M100 18 38 42v50c0 44 28 74 62 90 34-16 62-46 62-90V42z" fill="#1d1810"/><path class="dr" d="M68 100l24 24 44-50" stroke="#f7e48b" stroke-width="10"/></svg></div><h2>Des pros<br><span class="gold">vérifiés</span></h2><p>Chaque coiffeur est contrôlé : pièce d’identité CIP, diplômes et photo.</p></div>
+<div class="sl"><div class="vis"><svg viewBox="0 0 200 200" fill="none" stroke="#d4a937" stroke-width="5" stroke-linecap="round"><path class="dr" d="M30 160c30-10 20-50 60-60s30-40 70-50" stroke-dasharray="6 10" style="animation:none"/><circle class="pulse" cx="160" cy="50" r="14" fill="#d4a937" stroke="none"/><circle cx="160" cy="50" r="10" fill="#f7e48b" stroke="none"/><circle cx="30" cy="160" r="9" fill="#d4a937" stroke="none"/><path d="M150 48l8 8 14-16" stroke="#111" stroke-width="3"/></svg></div><h2>Suivez-le<br><span class="gold">en direct</span></h2><p>Sa photo, son temps d’arrivée et son trajet sur la carte. Paiement Mobile Money.</p></div>
+</div><div class="dots" id="dots"></div></div>
+<section><h2 class="ti rv gold">Comment ça marche</h2><p class="su rv">Trois étapes, zéro stress</p><div class="steps">
+<div class="card rv"><div class="n">1</div><div><b>Choisissez votre style</b><span>Femme ou Homme, avec le prix tout de suite.</span></div></div>
+<div class="card rv"><div class="n">2</div><div><b>Un coiffeur accepte</b><span>Vous voyez sa photo et son arrivée sur la carte.</span></div></div>
+<div class="card rv"><div class="n">3</div><div><b>Il vous coiffe chez vous</b><span>Vous payez par Mobile Money, en toute sécurité.</span></div></div></div></section>
+<section><h2 class="ti rv gold">Les styles du moment</h2><p class="su rv">🔥 Les plus demandés en 2026</p><div class="tr" id="tr"></div></section>
+<section><div class="cta rv"><h2 class="gold">Vous êtes coiffeur ou coiffeuse ?</h2><p>Rejoignez Baber home BH : des clients près de chez vous, et vous gardez 85 % du prix de chaque coiffure.</p><a class="btn o" href="/pro.html">Rejoindre BH</a></div></section>
+<footer><div>Baber home BH · Partout au Bénin</div><div style="margin-top:6px">Powered by <a href="https://altechinnov.netlify.app" target="_blank" rel="noopener"><b>Altechinnov</b></a></div></footer>
+<div class="bar"><a class="btn" href="/client.html">✂ Commander une coiffure</a></div>
+<script>
+const LOGO=k=>`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Baber home BH"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e48b"/><stop offset=".5" stop-color="#d4a937"/><stop offset="1" stop-color="#8a6a12"/></linearGradient><radialGradient id="b${k}" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#2d2616"/><stop offset="1" stop-color="#0a0a0a"/></radialGradient></defs><circle cx="100" cy="100" r="96" fill="url(#b${k})"/><circle class="ring" cx="100" cy="100" r="96" fill="none" stroke="url(#g${k})" stroke-width="4" transform="rotate(-90 100 100)"/><circle class="ring2" cx="100" cy="100" r="87" fill="none" stroke="url(#g${k})" stroke-width="1" style="opacity:0"/><g transform="translate(0,-6)"><path class="roof" d="M48 96 100 50l52 46" fill="none" stroke="url(#g${k})" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="sc" fill="url(#g${k})" stroke="url(#g${k})"><g class="b1"><path d="M78 72 105.2 109 94.8 115z" stroke="none"/><path d="M100 112 121 148" stroke-width="6" stroke-linecap="round"/><circle cx="127" cy="158" r="11" fill="none" stroke-width="5"/></g><g class="b2"><path d="M122 72 94.8 109 105.2 115z" stroke="none"/><path d="M100 112 79 148" stroke-width="6" stroke-linecap="round"/><circle cx="73" cy="158" r="11" fill="none" stroke-width="5"/></g><circle cx="100" cy="112" r="4.5" fill="#0a0a0a" stroke-width="2"/></g><path class="spark" d="M100 26v16M92 34h16" stroke="#f7e48b" stroke-width="2.5" stroke-linecap="round" fill="none"/></g></svg>`;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>Number(n).toLocaleString('fr-FR')+' F';
+const word=(id,t,d)=>{$(id).innerHTML=[...t].map((c,i)=>`<span style="animation-delay:${d+i*.09}s">${c}</span>`).join('')};
+word('w1','BABER',.5);word('w2','HOME',1.1);$('sl').innerHTML=LOGO('s');$('hl').innerHTML=LOGO('h');
+const sp=$('splash');let closed=false;const close=()=>{if(closed)return;closed=true;sessionStorage.sp=1;sp.classList.add('out');setTimeout(()=>sp.remove(),900)};
+if(sessionStorage.sp)sp.remove();else{sp.onclick=close;setTimeout(close,4300)}
+const trk=$('trk'),N=trk.children.length;let cur=0,tm;
+$('dots').innerHTML='<i></i>'.repeat(N);
+const go=i=>{cur=(i+N)%N;trk.style.transform=`translateX(-${cur*100}%)`;[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k==cur))};
+const auto=()=>{clearInterval(tm);tm=setInterval(()=>go(cur+1),5000)};go(0);auto();
+let x0=null;trk.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});trk.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){go(cur+(d<0?1:-1));auto()}x0=null});
+[...$('dots').children].forEach((d,k)=>d.onclick=()=>{go(k);auto()});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+fetch('/api/catalog').then(r=>r.json()).then(L=>{const t=L.filter(s=>s.t),f=t.filter(s=>s.s=='F'),h=t.filter(s=>s.s=='H'),m=[];for(let i=0;i<Math.max(f.length,h.length);i++){if(f[i])m.push(f[i]);if(h[i])m.push(h[i])}
+ $('tr').innerHTML=m.slice(0,12).map(s=>`<a class="tc" href="/client.html"><img loading="lazy" src="/style/${s.id}" alt=""><b>${esc(s.n)}</b><span>${fmt(s.p)}</span></a>`).join('')}).catch(()=>{});
+</script></body></html>
