@@ -2,18 +2,10 @@ services:
   - type: web
     name: baber-home
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
-    disk:
-      name: bh-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
-      - key: DATA_DIR
-        value: /data
-      - key: FEDAPAY_ENV
-        value: sandbox
       - key: ADMIN_KEY
         sync: false
