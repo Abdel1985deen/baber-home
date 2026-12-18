@@ -44,9 +44,11 @@ const tel=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('229')&&n.le
 const TW={sid:process.env.TWILIO_SID,tok:process.env.TWILIO_TOKEN,vs:process.env.TWILIO_VERIFY_SID},twOn=!!(TW.sid&&TW.tok&&TW.vs),OT=new Map();
 const tw=async(p,form)=>{const r=await fetch('https://verify.twilio.com/v2/Services/'+TW.vs+p,{method:'POST',headers:{Authorization:'Basic '+Buffer.from(TW.sid+':'+TW.tok).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(form)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Erreur d’envoi du SMS');return j};
 app.post('/api/client/otp',async(q,r)=>{const t=tel(q.body.tel);if(t.length!=10)return r.status(400).json({e:'Numéro invalide (8 ou 10 chiffres)'});
+ if(process.env.SKIP_SMS=='1')return r.json({ok:1,skip:1});
  const o=OT.get(t)||{n:0,t0:Date.now(),f:0};if(Date.now()-o.t0>6e5){o.n=0;o.f=0;o.t0=Date.now()}if(o.n>=3)return r.status(429).json({e:'Trop de demandes, réessayez dans 10 minutes'});o.n++;
  try{if(twOn)await tw('/Verifications',{To:'+229'+t,Channel:'sms'});else{o.code=String(Math.floor(100000+Math.random()*900000));console.log('[TEST SMS] Code pour '+t+' : '+o.code)}OT.set(t,o);r.json({ok:1,test:!twOn,code:(!twOn&&process.env.SHOW_CODE=='1')?o.code:undefined})}catch(e){r.status(502).json({e:e.message})}});
 app.post('/api/client/verify',async(q,r)=>{const t=tel(q.body.tel),code=String(q.body.code||'').trim();let ok=false;
+ if(process.env.SKIP_SMS=='1'&&t.length==10){let c=d.clients.find(x=>x.tel==t);if(!c){c={id:id(),tel:t};d.clients.push(c);save()}return r.json({id:c.id,tel:c.tel})}
  try{if(twOn)ok=(await tw('/VerificationCheck',{To:'+229'+t,Code:code})).status=='approved';else{const o=OT.get(t);if(o&&o.code&&o.f<5&&Date.now()-o.t0<6e5){o.f++;ok=o.code==code;if(ok)delete o.code}}}catch(e){return r.status(502).json({e:e.message})}
  if(!ok)return r.status(401).json({e:'Code incorrect ou expiré'});
  let c=d.clients.find(x=>x.tel==t);if(!c){c={id:id(),tel:t};d.clients.push(c);save()}r.json({id:c.id,tel:c.tel})});
