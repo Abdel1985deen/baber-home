@@ -11,7 +11,7 @@
 <div id="b" class="h"><div class="c"><div class="t" id="st"></div><div class="m" id="tot"></div>
 <div id="pc" class="pr h" style="margin-top:10px"><img id="pi" alt=""><div><b id="pn"></b><div id="eta" class="t"></div></div></div>
 <div id="cd" class="t" style="margin-top:8px"></div><div id="map" class="h"></div></div>
-<div class="c"><b>Messagerie</b><div id="chat"></div><input id="msg" placeholder="Écrire un message…"><button class="b o" id="send">Envoyer</button></div>
+<div class="c"><b>Messagerie</b> <button class="b o h" id="callb" style="margin:8px 0">📞 Appeler mon coiffeur</button><div id="chat"></div><input id="msg" placeholder="Écrire un message…"><button class="b o" id="send">Envoyer</button></div>
 <button class="b h" id="pay"></button><button class="b h" id="fin">Confirmer que la coiffure est terminée</button><button class="b h" id="nv">Nouvelle demande</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><script src="lieux.js"></script><script src="app.js"></script><script>
 if(location.search.includes('reset')){localStorage.clear();location.replace('/client.html')}
@@ -21,7 +21,7 @@ const dur=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):
 function draw(){const L=CAT.filter(s=>s.s==g),cs=[...new Set(L.map(s=>s.c))];
  $('cats').innerHTML=['Tous',...cs].map(x=>{const v=x=='Tous'?'':x;return `<button class="chip${v==cat?' on':''}" data-c="${esc(v)}">${esc(x)}</button>`}).join('');
  const V=L.filter(s=>(!cat||s.c==cat)&&(!q||nz(s.n+' '+s.c).includes(nz(q))));
- $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b><span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
+ $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b>${s.by?'<div class="m">⭐ par '+esc(s.by)+'</div>':''}<span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
  const S=CAT.find(s=>s.id==sel);$('pr').textContent=S?S.n+' : '+F(S.p+($('urg').checked?1000:0))+' + déplacement':'Choisissez un style'}
 J('/api/catalog').then(c=>{CAT=c;draw()});
 const LI=lieux({dep:'dep',com:'com',qt:'qt',qx:'qx'});
@@ -34,17 +34,17 @@ $('go').onclick=async()=>{$('er').textContent='';if(!sel)return $('er').textCont
 function mapUp(r){if(!r.pro||!r.pro.lat||!pos)return;$('map').classList.remove('h');if(!map){map=L.map('map').setView(pos,14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);mc=L.marker(pos).addTo(map).bindPopup('Vous');mp=L.circleMarker([r.pro.lat,r.pro.lng],{radius:9,color:'#d4a937',fillOpacity:1}).addTo(map);map.fitBounds([pos,[r.pro.lat,r.pro.lng]],{padding:[30,30]})}else mp.setLatLng([r.pro.lat,r.pro.lng])}
 async function tick(){if(!rid)return;try{const r=await J('/api/req/'+rid);$('a').classList.add('h');$('b').classList.remove('h');
  $('st').textContent={pending:'Recherche d’un coiffeur près de vous…',accepted:'Votre coiffeur est en route',started:'Prestation en cours',done:'Terminé. Merci !'}[r.status];$('tot').textContent=r.style+' · Total '+F(r.total);
- $('pc').classList.toggle('h',!r.pro);if(r.pro){$('pi').src=r.pro.photo;$('pn').textContent=r.pro.pseudo;$('eta').textContent=r.status=='accepted'&&r.eta?'Arrivée dans ~'+r.eta+' min':''}
+ $('pc').classList.toggle('h',!r.pro);if(r.pro){$('pi').src=r.pro.photo;$('pn').textContent=(r.pro.sexe=='Coiffeuse'?'Coiffeuse · ':r.pro.sexe=='Coiffeur'?'Coiffeur · ':'')+r.pro.pseudo;$('eta').textContent=r.status=='accepted'&&r.eta?'Arrivée dans ~'+r.eta+' min':''}
  $('cd').textContent=r.status=='accepted'?(r.paid?'Payé ✓ Code à donner à l’arrivée : '+r.code:'Payez pour confirmer le coiffeur et recevoir votre code'):'';$('pay').classList.toggle('h',!(r.status=='accepted'&&!r.paid));$('pay').textContent='Payer '+F(r.total)+' (Mobile Money)';$('fin').classList.toggle('h',r.status!='started');$('nv').classList.toggle('h',r.status!='done');
- $('chat').innerHTML=chatHtml(r.msgs,'c');mapUp(r)}catch(e){if(e.message=='introuvable'){localStorage.removeItem('rid');rid=null;$('b').classList.add('h');gate();hello()}}}
+ $('chat').innerHTML=chatHtml(r.msgs,'c');{const on=['accepted','started'].includes(r.status);$('callb').classList.toggle('h',!on);on?Call.init({rid,who:'c'}):Call.stop()}mapUp(r)}catch(e){if(e.message=='introuvable'){localStorage.removeItem('rid');rid=null;$('b').classList.add('h');gate();hello()}}}
 $('send').onclick=async()=>{const t=$('msg').value.trim();if(t){$('msg').value='';await J('/api/req/'+rid+'/msg',{f:'c',t});tick()}};
 $('pay').onclick=async()=>{try{const r=await J('/api/req/'+rid+'/pay',{});r.url?location.href=r.url:tick()}catch(e){alert(e.message)}};
 $('fin').onclick=async()=>{await J('/api/req/'+rid+'/done',{});tick()};$('nv').onclick=()=>{localStorage.removeItem('rid');location.reload()};
 function gate(){if(rid)return;$('au').classList.toggle('h',!!cid);$('a').classList.toggle('h',!cid)}
 async function hello(){if(!cid)return;$('hi').innerHTML='Connecté : <b>'+esc(localStorage.cn||'')+'</b> · <a href="#" id="lo" style="color:#d4a937">Déconnexion</a>';$('lo').onclick=e=>{e.preventDefault();localStorage.removeItem('cid');localStorage.removeItem('rid');location.reload()};
  try{const h=await J('/api/client/'+cid);$('hist').innerHTML=h.hist.length?'<b>Mes dernières coiffures</b>'+h.hist.map(x=>`<div class="m">${esc(x.style)} · ${F(x.total)} · ${{pending:'en attente',accepted:'accepté',started:'en cours',done:'terminé'}[x.status]}</div>`).join(''):''}catch(e){if(e.message=='introuvable'){localStorage.removeItem('cid');cid=null;gate()}}}
-$('ca').onclick=async()=>{$('ce').textContent='';try{const r=await J('/api/client/otp',{tel:$('ct').value});if(r.skip){const v=await J('/api/client/verify',{tel:$('ct').value,code:''});cid=localStorage.cid=v.id;localStorage.cn=v.tel;gate();hello();loc();return}$('s1').classList.add('h');$('s2').classList.remove('h');$('sm').textContent=r.test?(r.code?'MODE TEST : votre code est '+r.code:'MODE TEST : le code est dans les logs du serveur.'):'Code envoyé par SMS au '+$('ct').value}catch(e){$('ce').textContent=e.message}};
+$('ca').onclick=async()=>{$('ce').textContent='';try{const r=await J('/api/client/otp',{tel:$('ct').value});if(r.skip){const v=await J('/api/client/verify',{tel:$('ct').value,code:''});cid=localStorage.cid=v.id;localStorage.cn=v.tel;gate();hello();loc();return}$('s1').classList.add('h');$('s2').classList.remove('h');$('sm').textContent=r.test?'MODE TEST : le code s’affiche dans Termux.':'Code envoyé par SMS au '+$('ct').value}catch(e){$('ce').textContent=e.message}};
 $('cv').onclick=async()=>{try{const r=await J('/api/client/verify',{tel:$('ct').value,code:$('cc').value});cid=localStorage.cid=r.id;localStorage.cn=r.tel;gate();hello();loc()}catch(e){$('ce').textContent=e.message}};
 $('cx').onclick=()=>{$('s2').classList.add('h');$('s1').classList.remove('h');$('ce').textContent=''};
-gate();hello();tick();setTimeout(()=>{if(['au','a','b'].every(i=>$(i).classList.contains('h'))){localStorage.removeItem('rid');rid=null;gate()}},3000);setInterval(tick,3000);'serviceWorker' in navigator&&navigator.serviceWorker.register('sw.js');
+$('callb').onclick=()=>Call.start();gate();hello();tick();setTimeout(()=>{if(['au','a','b'].every(i=>$(i).classList.contains('h'))){localStorage.removeItem('rid');rid=null;gate()}},3000);setInterval(tick,3000);'serviceWorker' in navigator&&navigator.serviceWorker.register('sw.js');
 </script></body></html>
