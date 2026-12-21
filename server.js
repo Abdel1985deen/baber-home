@@ -17,7 +17,7 @@ app.use(express.json());app.use(express.static('public'));
 const adm=(q,r,n)=>(q.query.key||q.body.key)===ADMIN?n():r.status(403).json({e:'Clé admin incorrecte'});
 const P=i=>d.pros.find(x=>x.id==i),R=i=>d.reqs.find(x=>x.id==i),busy=['accepted','started'];
 const GC=new Map();let lastN=0;
-const nom=async u=>{if(GC.has(u))return GC.get(u);const w=Math.max(0,1100-(Date.now()-lastN));if(w)await new Promise(x=>setTimeout(x,w));lastN=Date.now();const r=await fetch(u,{headers:{'User-Agent':'BaberHomeBH/1.0','Accept-Language':'fr'}});if(!r.ok)throw new Error('geo');const j=await r.json();GC.set(u,j);if(GC.size>500)GC.delete(GC.keys().next().value);return j};
+const nom=async u=>{if(GC.has(u))return GC.get(u);const w=Math.max(0,1100-(Date.now()-lastN));if(w)await new Promise(x=>setTimeout(x,w));lastN=Date.now();const r=await fetch(u,{headers:{'User-Agent':'Babgo/1.0','Accept-Language':'fr'}});if(!r.ok)throw new Error('geo');const j=await r.json();GC.set(u,j);if(GC.size>500)GC.delete(GC.keys().next().value);return j};
 app.get('/api/geo',async(q,r)=>{const la=+q.query.lat,lo=+q.query.lng;if(!(la>=5&&la<=13&&lo>=0&&lo<=4))return r.json({});try{const j=await nom('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&lat='+la.toFixed(4)+'&lon='+lo.toFixed(4)),a=j.address||{};r.json({dep:a.state||a.region||'',com:a.city||a.town||a.municipality||a.county||a.city_district||'',qt:a.suburb||a.neighbourhood||a.quarter||a.village||a.hamlet||''})}catch(e){r.json({})}});
 app.get('/api/geocode',async(q,r)=>{try{const j=await nom('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=bj&q='+encodeURIComponent(String(q.query.q||'').slice(0,150)));if(!j[0])return r.status(404).json({e:'introuvable'});r.json({lat:+j[0].lat,lng:+j[0].lon})}catch(e){r.status(502).json({e:'Service de localisation indisponible'})}});
 app.get('/healthz',(q,r)=>r.send('ok'));
@@ -73,7 +73,7 @@ app.get('/api/req/:id',async(q,r)=>{const x=R(q.params.id);if(!x)return r.status
 app.post('/api/req/:id/accept',(q,r)=>{const x=R(q.params.id),p=P(q.body.pro);if(!x||x.status!='pending'||!p||p.status!='ok'||(x.target&&x.target!=p.id))return r.status(400).json({e:'Demande déjà prise'});x.status='accepted';x.pro=p.id;save();r.json({ok:1})});
 app.post('/api/req/:id/pay',async(q,r)=>{const x=R(q.params.id);if(!x||x.status!='accepted'||x.paid)return r.status(400).json({e:'Paiement impossible'});
  if(!FK){x.paid=true;save();return r.json({paid:true})}
- try{if(!x.tx){const t=tr(await fp('/transactions',{description:'Baber home BH - '+x.style,amount:x.total,currency:{iso:'XOF'},callback_url:BASE+'/client.html',customer:{firstname:x.nom,lastname:'Client',email:'client-'+x.id+'@baberhome.bj'}}));x.tx=t.id;save()}
+ try{if(!x.tx){const t=tr(await fp('/transactions',{description:'Babgo - '+x.style,amount:x.total,currency:{iso:'XOF'},callback_url:BASE+'/client.html',customer:{firstname:x.nom,lastname:'Client',email:'client-'+x.id+'@babgo.bj'}}));x.tx=t.id;save()}
  const k=await fp('/transactions/'+x.tx+'/token',{});r.json({url:k.url})}catch(e){r.status(502).json({e:e.message})}});
 app.post('/api/req/:id/start',(q,r)=>{const x=R(q.params.id);if(x&&x.status=='accepted'&&!x.paid)return r.status(400).json({e:'Le client n’a pas encore payé'});if(!x||x.pro!=q.body.pro||x.status!='accepted'||String(q.body.code)!=x.code)return r.status(400).json({e:'Code incorrect'});x.status='started';save();r.json({ok:1})});
 app.post('/api/req/:id/done',(q,r)=>{const x=R(q.params.id);if(x&&x.status=='started'){x.status='done';save()}r.json({ok:1})});
@@ -112,4 +112,4 @@ app.post('/api/call/:id/cand',(q,r)=>{const a=callAuth(q,r);if(!a)return;const c
 app.post('/api/call/:id/answer',(q,r)=>{const a=callAuth(q,r);if(!a)return;const c=CALLS[a.x.id];if(c&&c.state=='ringing'&&c.from!=a.w&&q.body.answer&&typeof q.body.answer.sdp=='string'){c.answer=q.body.answer;c.state='active'}r.json({ok:1})});
 app.post('/api/call/:id/end',(q,r)=>{const a=callAuth(q,r);if(!a)return;const c=CALLS[a.x.id];if(c)c.state='ended';r.json({ok:1})});
 if(process.env.RENDER&&!process.env.ADMIN_KEY){console.error('ADMIN_KEY manquante : définissez-la dans Render (Environment).');process.exit(1)}
-app.listen(PORT,()=>console.log('Baber home BH : http://localhost:'+PORT+'  | pro.html | admin.html (clé : '+(process.env.ADMIN_KEY?'définie':ADMIN)+')'));
+app.listen(PORT,()=>console.log('Babgo : http://localhost:'+PORT+'  | pro.html | admin.html (clé : '+(process.env.ADMIN_KEY?'définie':ADMIN)+')'));

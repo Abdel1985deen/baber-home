@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: baber-home
+    name: babgo
     runtime: node
     plan: starter
     buildCommand: npm install

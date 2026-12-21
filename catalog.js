@@ -1,4 +1,4 @@
-// Catalogue Baber home BH — [nom, prix FCFA, durée en minutes, tendance(1)]
+// Catalogue Babgo — [nom, prix FCFA, durée en minutes, tendance(1)]
 // Les prix sont des PRIX DE BASE à ajuster selon votre marché.
 const R={
 F:{
