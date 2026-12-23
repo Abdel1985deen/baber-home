@@ -21,7 +21,7 @@ const dur=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):
 function draw(){const L=CAT.filter(s=>s.s==g),cs=[...new Set(L.map(s=>s.c))];
  $('cats').innerHTML=['Tous',...cs].map(x=>{const v=x=='Tous'?'':x;return `<button class="chip${v==cat?' on':''}" data-c="${esc(v)}">${esc(x)}</button>`}).join('');
  const V=L.filter(s=>(!cat||s.c==cat)&&(!q||nz(s.n+' '+s.c).includes(nz(q))));
- $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}?v=15" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b>${s.by?'<div class="m">⭐ par '+esc(s.by)+'</div>':''}<span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
+ $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b>${s.by?'<div class="m">⭐ par '+esc(s.by)+'</div>':''}<span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
  const S=CAT.find(s=>s.id==sel);$('pr').textContent=S?S.n+' : '+F(S.p+($('urg').checked?1000:0))+' + déplacement':'Choisissez un style'}
 J('/api/catalog').then(c=>{CAT=c;draw()});
 const LI=lieux({dep:'dep',com:'com',qt:'qt',qx:'qx'});

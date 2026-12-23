@@ -75,5 +75,5 @@ let x0=null;trk.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passiv
 [...$('dots').children].forEach((d,k)=>d.onclick=()=>{go(k);auto()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 fetch('/api/catalog').then(r=>r.json()).then(L=>{const t=L.filter(s=>s.t),f=t.filter(s=>s.s=='F'),h=t.filter(s=>s.s=='H'),m=[];for(let i=0;i<Math.max(f.length,h.length);i++){if(f[i])m.push(f[i]);if(h[i])m.push(h[i])}
- $('tr').innerHTML=m.slice(0,12).map(s=>`<a class="tc" href="/client.html"><img loading="lazy" src="/style/${s.id}?v=15" alt=""><b>${esc(s.n)}</b><span>${fmt(s.p)}</span></a>`).join('')}).catch(()=>{});
+ $('tr').innerHTML=m.slice(0,12).map(s=>`<a class="tc" href="/client.html"><img loading="lazy" src="/style/${s.id}" alt=""><b>${esc(s.n)}</b><span>${fmt(s.p)}</span></a>`).join('')}).catch(()=>{});
 </script></body></html>
