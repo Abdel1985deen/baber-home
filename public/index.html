@@ -42,9 +42,28 @@ section{padding:34px 18px}.ti{font-size:26px;margin:0 0 4px;text-align:center}.s
 footer{text-align:center;padding:26px 18px 12px;color:var(--mu);font-size:13px;border-top:1px solid #231e0f}footer b{color:var(--g)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#0b0b0b 70%,transparent)}.bar a{display:block;text-align:center;width:100%;max-width:520px;margin:auto}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}.rv.in{opacity:1;transform:none}
+
+/* publicité coiffeurs */
+.mq{display:block;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#8a6a12,#d4a937,#f7e48b,#d4a937,#8a6a12);color:#111;font-weight:600;font-size:13px;padding:8px 0}
+.mq div{display:inline-block;animation:mq 30s linear infinite}.mq div span{padding:0 22px}@keyframes mq{to{transform:translateX(-50%)}}
+.adv{padding:30px 14px}.adv-in{position:relative;max-width:520px;margin:auto;border-radius:24px;padding:28px 18px 24px;text-align:center;overflow:hidden;border:2px solid transparent;background:linear-gradient(#17130a,#0b0905) padding-box,linear-gradient(120deg,#8a6a12,#f7e48b,#d4a937,#8a6a12,#f7e48b) border-box;background-size:100% 100%,300% 300%;animation:bd 6s linear infinite}
+@keyframes bd{0%{background-position:0 0,0% 50%}100%{background-position:0 0,300% 50%}}
+.adv-tag{display:inline-block;font-size:11px;letter-spacing:2px;color:#111;background:linear-gradient(120deg,#f7e48b,#d4a937);padding:5px 12px;border-radius:20px;font-weight:700}
+.adv h2{font-size:26px;line-height:1.22;margin:14px 0 10px}.adv p{color:var(--mu);font-size:14.5px;margin:0 auto;max-width:400px}.adv p b{color:var(--tx)}
+.sp{position:absolute;color:#f7e48b;font-style:normal;opacity:0;animation:spk 3.2s infinite}.sp.s1{top:16px;left:20px}.sp.s2{top:48px;right:24px;animation-delay:1s}.sp.s3{bottom:86px;left:30px;animation-delay:2s}.sp.s4{bottom:60px;right:34px;animation-delay:.5s}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(90deg)}}
+.nts{position:relative;height:74px;max-width:340px;margin:18px auto 4px}.nt{position:absolute;left:0;right:0;top:0;background:#fff;color:#111;border-radius:14px;padding:10px 14px;text-align:left;border-left:5px solid #d4a937;box-shadow:0 10px 26px rgba(0,0,0,.55);opacity:0;animation:nt 9s infinite}
+.nt:nth-child(2){animation-delay:3s}.nt:nth-child(3){animation-delay:6s}.nt b{display:block;font-size:13px}.nt span{font-size:12.5px;color:#555}
+@keyframes nt{0%{opacity:0;transform:translateY(26px) scale(.96)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-22px) scale(.98)}}
+.adv-ex{font-size:10.5px;color:var(--mu);letter-spacing:1px;margin-bottom:16px}
+.pulse-btn{position:relative;overflow:hidden;animation:pb 2s infinite}.pulse-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:sw 3s infinite}
+@keyframes pb{0%{box-shadow:0 0 0 0 rgba(212,169,55,.6)}70%{box-shadow:0 0 0 18px rgba(212,169,55,0)}100%{box-shadow:0 0 0 0 rgba(212,169,55,0)}}@keyframes sw{0%{left:-60%}60%,100%{left:130%}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.chips span{font-size:12.5px;border:1px solid #4a3f1c;border-radius:20px;padding:6px 11px;background:rgba(212,169,55,.09);opacity:0;animation:fi .8s forwards}.chips span:nth-child(1){animation-delay:.3s}.chips span:nth-child(2){animation-delay:.9s}.chips span:nth-child(3){animation-delay:1.5s}.chips span:nth-child(4){animation-delay:2.1s}
+@media (prefers-reduced-motion:reduce){.mq div,.pulse-btn,.pulse-btn::after,.nt,.sp,.adv-in{animation:none}.nt:first-child{opacity:1}.chips span{opacity:1;animation:none}}
 </style></head><body>
 <div id="splash"><span class="skip">Passer ›</span><div class="lg" id="sl"></div><h1 class="wm gold" id="w1"></h1><h1 class="wm h2" id="w2"></h1><p class="tag">COIFFURE À DOMICILE · BÉNIN</p><div class="pw">Powered by <b>ALTECHINNOV</b><span class="ct">Plus de renseignements, contactez <a href="tel:+2290167698516" onclick="event.stopPropagation()">+229 01 67 69 85 16</a></span></div></div>
 <nav><img src="logo.svg" alt=""><b class="gold">BABGO</b><a class="pro" href="/pro.html">Espace coiffeur</a></nav>
+<a class="mq" href="/pro.html"><div><span>✂ Coiffeurs &amp; coiffeuses : publiez vos créations et soyez contactés en un clic</span><span>📸 10 réalisations offertes</span><span>💰 Vous gardez 85 % du prix</span><span>✂ Coiffeurs &amp; coiffeuses : publiez vos créations et soyez contactés en un clic</span><span>📸 10 réalisations offertes</span><span>💰 Vous gardez 85 % du prix</span></div></a>
 <div class="hero"><i class="blob a"></i><i class="blob b"></i>
 <div class="trk" id="trk">
 <div class="sl"><div class="vis" id="hl"></div><h2>Votre coiffeur,<br><span class="gold">chez vous</span></h2><p>Coiffeurs et coiffeuses professionnels, partout au Bénin, jusqu’à votre porte.</p></div>
@@ -52,6 +71,16 @@ footer{text-align:center;padding:26px 18px 12px;color:var(--mu);font-size:13px;b
 <div class="sl"><div class="vis"><svg viewBox="0 0 200 200" fill="none" stroke="#d4a937" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M100 18 38 42v50c0 44 28 74 62 90 34-16 62-46 62-90V42z" fill="#1d1810"/><path class="dr" d="M68 100l24 24 44-50" stroke="#f7e48b" stroke-width="10"/></svg></div><h2>Des pros<br><span class="gold">vérifiés</span></h2><p>Chaque coiffeur est contrôlé : pièce d’identité CIP, diplômes et photo.</p></div>
 <div class="sl"><div class="vis"><svg viewBox="0 0 200 200" fill="none" stroke="#d4a937" stroke-width="5" stroke-linecap="round"><path class="dr" d="M30 160c30-10 20-50 60-60s30-40 70-50" stroke-dasharray="6 10" style="animation:none"/><circle class="pulse" cx="160" cy="50" r="14" fill="#d4a937" stroke="none"/><circle cx="160" cy="50" r="10" fill="#f7e48b" stroke="none"/><circle cx="30" cy="160" r="9" fill="#d4a937" stroke="none"/><path d="M150 48l8 8 14-16" stroke="#111" stroke-width="3"/></svg></div><h2>Suivez-le<br><span class="gold">en direct</span></h2><p>Sa photo, son temps d’arrivée et son trajet sur la carte. Paiement Mobile Money.</p></div>
 </div><div class="dots" id="dots"></div></div>
+<section class="adv rv"><div class="adv-in">
+<i class="sp s1">✦</i><i class="sp s2">✦</i><i class="sp s3">✦</i><i class="sp s4">✦</i>
+<div class="adv-tag">COIFFEURS &amp; COIFFEUSES</div>
+<h2>Vos créations font votre réputation.<br><span class="gold">Montrez-les, soyez contacté en un clic !</span></h2>
+<p>Publiez vos coiffures avec <b>photo, prix et durée</b> : des clients près de chez vous les découvrent et vous sollicitent directement. <b>10 réalisations offertes.</b></p>
+<div class="nts"><div class="nt"><b>🔔 Nouveau client près de vous</b><span>Knotless bob · 15 000 F · à 2 km</span></div><div class="nt"><b>🔔 Demande pour votre création</b><span>Fulani braids · 12 000 F · à 3 km</span></div><div class="nt"><b>🔔 Un client vous attend</b><span>Taper fade · 2 500 F · à 1 km</span></div></div>
+<div class="adv-ex">EXEMPLE DE NOTIFICATION</div>
+<a class="btn pulse-btn" href="/pro.html">📸 Publier mes créations</a>
+<div class="chips"><span>📍 Clients autour de vous</span><span>⚡ Contact en un clic</span><span>🖼 Votre galerie en ligne</span><span>💰 Vous gardez 85 %</span></div>
+</div></section>
 <section><h2 class="ti rv gold">Comment ça marche</h2><p class="su rv">Trois étapes, zéro stress</p><div class="steps">
 <div class="card rv"><div class="n">1</div><div><b>Choisissez votre style</b><span>Femme ou Homme, avec le prix tout de suite.</span></div></div>
 <div class="card rv"><div class="n">2</div><div><b>Un coiffeur accepte</b><span>Vous voyez sa photo et son arrivée sur la carte.</span></div></div>
