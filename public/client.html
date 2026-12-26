@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Babgo</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e0e0e"><link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="s.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"></head><body><div class="w">
 <div class="pr"><img src="logo.svg" alt="Babgo"><div><b>Babgo</b><div class="m">Votre coiffeur, chez vous · partout au Bénin</div></div></div>
-<div id="au" class="h"><div class="c"><b>Votre numéro de téléphone</b><div class="m">Nous vous envoyons un code par SMS. Votre numéro n’est jamais montré au coiffeur.</div>
-<div id="s1"><input id="ct" type="tel" inputmode="tel" placeholder="Ex : 01 97 00 00 00"><button class="b" id="ca">Recevoir mon code par SMS</button></div>
+<div id="au" class="h"><div class="c"><b>Votre numéro de téléphone</b><div class="m" id="smsd">Nous vous envoyons un code par SMS. Votre numéro n’est jamais montré au coiffeur.</div>
+<div id="s1"><input id="ct" type="tel" inputmode="tel" placeholder="Ex : 01 97 00 00 00"><button class="b" id="ca">Continuer</button></div>
 <div id="s2" class="h"><div class="m" id="sm"></div><input id="cc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres"><button class="b" id="cv">Valider</button><button class="b o" id="cx">Changer de numéro</button></div><div id="ce" class="e"></div></div></div>
 <div id="a" class="h"><div id="hi" class="m" style="margin:10px 0 4px"></div><div id="hist" style="margin-bottom:6px"></div><div class="g" style="margin-top:10px"><button class="b" id="gF">Babgo Femme</button><button class="b o" id="gH">Babgo Homme</button></div>
 <div class="c"><input id="sq" placeholder="🔍 Rechercher un style (knotless, fade, twists…)"><div id="cats" style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px"></div><div id="list" class="grid"></div></div>
@@ -21,7 +21,7 @@ const dur=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):
 function draw(){const L=CAT.filter(s=>s.s==g),cs=[...new Set(L.map(s=>s.c))];
  $('cats').innerHTML=['Tous',...cs].map(x=>{const v=x=='Tous'?'':x;return `<button class="chip${v==cat?' on':''}" data-c="${esc(v)}">${esc(x)}</button>`}).join('');
  const V=L.filter(s=>(!cat||s.c==cat)&&(!q||nz(s.n+' '+s.c).includes(nz(q))));
- $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b>${s.by?'<div class="m">⭐ par '+esc(s.by)+'</div>':''}<span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
+ $('list').innerHTML=V.map(s=>`<button class="sc${s.id==sel?' on':''}" data-i="${s.id}"><img loading="lazy" src="/style/${s.id}?v=17" alt=""><div><b>${s.t?'🔥 ':''}${esc(s.n)}</b>${s.by?'<div class="m">⭐ par '+esc(s.by)+(s.pend?' · bientôt disponible':'')+'</div>':''}<span>${F(s.p)}</span> <span class="m">· ${dur(s.m)}</span></div></button>`).join('')||'<div class="m">Aucun style trouvé</div>';
  const S=CAT.find(s=>s.id==sel);$('pr').textContent=S?S.n+' : '+F(S.p+($('urg').checked?1000:0))+' + déplacement':'Choisissez un style'}
 J('/api/catalog').then(c=>{CAT=c;draw()});
 const LI=lieux({dep:'dep',com:'com',qt:'qt',qx:'qx'});
@@ -46,5 +46,6 @@ async function hello(){if(!cid)return;$('hi').innerHTML='Connecté : <b>'+esc(lo
 $('ca').onclick=async()=>{$('ce').textContent='';try{const r=await J('/api/client/otp',{tel:$('ct').value});if(r.skip){const v=await J('/api/client/verify',{tel:$('ct').value,code:''});cid=localStorage.cid=v.id;localStorage.cn=v.tel;gate();hello();loc();return}$('s1').classList.add('h');$('s2').classList.remove('h');$('sm').textContent=r.test?'MODE TEST : le code s’affiche dans Termux.':'Code envoyé par SMS au '+$('ct').value}catch(e){$('ce').textContent=e.message}};
 $('cv').onclick=async()=>{try{const r=await J('/api/client/verify',{tel:$('ct').value,code:$('cc').value});cid=localStorage.cid=r.id;localStorage.cn=r.tel;gate();hello();loc()}catch(e){$('ce').textContent=e.message}};
 $('cx').onclick=()=>{$('s2').classList.add('h');$('s1').classList.remove('h');$('ce').textContent=''};
+J('/api/config').then(c=>{if(!c.sms)$('smsd').textContent='Entrez votre numéro pour continuer. Il n’est jamais montré au coiffeur.'}).catch(()=>{});
 $('callb').onclick=()=>Call.start();gate();hello();tick();setTimeout(()=>{if(['au','a','b'].every(i=>$(i).classList.contains('h'))){localStorage.removeItem('rid');rid=null;gate()}},3000);setInterval(tick,3000);'serviceWorker' in navigator&&navigator.serviceWorker.register('sw.js');
 </script></body></html>

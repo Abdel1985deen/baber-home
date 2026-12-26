@@ -1,5 +1,5 @@
 const express=require('express'),multer=require('multer'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const app=express(),PORT=process.env.PORT||3000,ADMIN=process.env.ADMIN_KEY||'bh2026',COM=0.15,COMD=0.05,RAY=15;
+const app=express(),PORT=process.env.PORT||3000,ADMIN=process.env.ADMIN_KEY||'bh2026',COM=0.15,COMD=0.05,RAY=15,FREE_SLOTS=10,PACK_PRICE=+process.env.PACK_PRICE||2000;
 const CAT=require('./catalog.js');
 const D=process.env.DATA_DIR||'.',UP=path.join(D,'uploads'),DBF=path.join(D,'data.json');
 let d={pros:[],reqs:[]};try{d=JSON.parse(fs.readFileSync(DBF))}catch(e){}
@@ -22,31 +22,38 @@ app.get('/api/geo',async(q,r)=>{const la=+q.query.lat,lo=+q.query.lng;if(!(la>=5
 app.get('/api/geocode',async(q,r)=>{try{const j=await nom('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=bj&q='+encodeURIComponent(String(q.query.q||'').slice(0,150)));if(!j[0])return r.status(404).json({e:'introuvable'});r.json({lat:+j[0].lat,lng:+j[0].lon})}catch(e){r.status(502).json({e:'Service de localisation indisponible'})}});
 app.get('/healthz',(q,r)=>r.send('ok'));
 const CREA_CAT='Créations des coiffeurs';
-const findStyle=sid=>{const c=CAT.find(x=>x.id==sid);if(c)return c;const k=d.creas.find(x=>'c-'+x.id==sid&&!x.hidden),p=k&&P(k.pro);return k&&p&&p.status=='ok'?{id:'c-'+k.id,s:k.s,c:CREA_CAT,n:k.n+' (par '+p.pseudo+')',p:k.p,m:k.m,t:0,by:p.pseudo,bid:p.id}:null};
-app.get('/api/catalog',(q,r)=>{const cr=d.creas.filter(k=>!k.hidden).map(k=>({k,p:P(k.pro)})).filter(o=>o.p&&o.p.status=='ok').map(o=>({id:'c-'+o.k.id,s:o.k.s,c:CREA_CAT,n:o.k.n,p:o.k.p,m:o.k.m,t:0,by:o.p.pseudo,cr:1})).reverse();r.json(cr.concat(CAT))});
+const VIS=p=>p.status=='ok'||(p.status=='pending'&&process.env.CREA_PUBLISH!='after');
+const findStyle=sid=>{const c=CAT.find(x=>x.id==sid);if(c)return c;const k=d.creas.find(x=>'c-'+x.id==sid&&!x.hidden),p=k&&P(k.pro);return k&&p&&VIS(p)?{id:'c-'+k.id,s:k.s,c:CREA_CAT,n:k.n+' (par '+p.pseudo+')',p:k.p,m:k.m,t:0,by:p.pseudo,bid:p.id}:null};
+app.get('/api/catalog',(q,r)=>{const cr=d.creas.filter(k=>!k.hidden).map(k=>({k,p:P(k.pro)})).filter(o=>o.p&&VIS(o.p)).map(o=>({id:'c-'+o.k.id,s:o.k.s,c:CREA_CAT,n:o.k.n,p:o.k.p,m:o.k.m,t:0,by:o.p.pseudo,cr:1,pend:o.p.status=='ok'?0:1})).reverse();r.json(cr.concat(CAT))});
 if(!d.imgs)d.imgs={};
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 app.get('/style/:id',(q,r)=>{if(q.params.id.startsWith('c-')){const k=d.creas.find(x=>'c-'+x.id==q.params.id);if(k&&fs.existsSync(path.resolve(UP,k.img))){r.set('Cache-Control','public, max-age=3600');return r.sendFile(path.resolve(UP,k.img))}return r.sendStatus(404)}
  const f=d.imgs[q.params.id];if(f&&fs.existsSync(path.resolve(UP,f))){r.set('Cache-Control','public, max-age=300');return r.sendFile(path.resolve(UP,f))}
- const sp=path.join(__dirname,'public','styles',path.basename(q.params.id)+'.jpg');if(fs.existsSync(sp)){r.set('Cache-Control','public, max-age=86400');return r.sendFile(sp)}
+ const sp=path.join(__dirname,'public','styles',path.basename(q.params.id)+'.jpg');if(fs.existsSync(sp)){r.set('Cache-Control','no-cache');return r.sendFile(sp)}
  const s=CAT.find(x=>x.id==q.params.id);if(!s)return r.sendStatus(404);const h=hue(s.c),x=String(s.n).replace(/[&<>"]/g,'');
  r.type('svg').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},35%,22%)"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><g transform="translate(100,70)" fill="none" stroke="#d4a937" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-32 14 0-16 32 14"/><path d="M-14 6 14 46M14 6-14 46"/><circle cx="-19" cy="54" r="8"/><circle cx="19" cy="54" r="8"/></g><text x="100" y="168" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#f3efe4">${x.slice(0,26)}</text><text x="100" y="186" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#a79f8c">Photo à venir</text></svg>`)});
 app.post('/api/admin/style/:id',adm,up.single('photo'),(q,r)=>{if(!q.file||!CAT.some(x=>x.id==q.params.id))return r.status(400).json({e:'Photo ou style invalide'});if(!/^image\//.test(q.file.mimetype))return r.status(400).json({e:'Image seulement'});d.imgs[q.params.id]=q.file.filename;save();r.json({ok:1})});
 app.get('/photo/:id',(q,r)=>{const p=P(q.params.id);p?r.sendFile(path.resolve(UP,p.photo)):r.sendStatus(404)});
-app.post('/api/pro/register',up.fields([{name:'photo',maxCount:1},{name:'cip',maxCount:1},{name:'dips',maxCount:5}]),(q,r)=>{
+app.post('/api/pro/register',up.fields([{name:'photo',maxCount:1},{name:'cip',maxCount:1},{name:'dips',maxCount:5},{name:'creas',maxCount:10}]),(q,r)=>{
  const b=q.body,f=q.files||{};
  if(!['Coiffeur','Coiffeuse'].includes(b.sexe))return r.status(400).json({e:'Précisez si vous êtes coiffeur ou coiffeuse'});
  if(!['Hommes','Femmes','Hommes et femmes'].includes(b.cible))return r.status(400).json({e:'Précisez si vous coiffez des hommes, des femmes ou les deux'});
  if(!(b.nom&&b.pseudo&&b.tel&&b.pin&&b.ville&&f.photo&&f.cip&&f.dips))return r.status(400).json({e:'Formulaire incomplet : photo, CIP et diplôme obligatoires'});
  if(d.pros.some(p=>p.tel==b.tel))return r.status(400).json({e:'Ce numéro est déjà inscrit'});
- d.pros.push({id:id(),nom:b.nom,pseudo:b.pseudo,sexe:b.sexe,cible:b.cible,tel:b.tel,pin:H(b.pin),ville:b.ville,quartier:b.quartier||'',specs:b.specs||'',photo:f.photo[0].filename,cip:f.cip[0].filename,dips:f.dips.map(x=>x.filename),status:'pending',online:false});
+ let meta=[];try{meta=JSON.parse(b.creasMeta||'[]')}catch(e){}
+ const cf=f.creas||[];
+ if(!cf.length||cf.length!=meta.length||cf.length>FREE_SLOTS)return r.status(400).json({e:'Ajoutez de 1 à '+FREE_SLOTS+' réalisations (photo, prix, durée)'});
+ for(const m of meta){const pr=Math.round(+m.p);if(!['F','H'].includes(m.s)||!String(m.n||'').trim()||!(pr>=500&&pr<=500000))return r.status(400).json({e:'Chaque réalisation doit avoir : Femme ou Homme, un nom et un prix (500 à 500 000 F)'})}
+ const pid=id();d.pros.push({id:pid,nom:b.nom,pseudo:b.pseudo,sexe:b.sexe,cible:b.cible,tel:b.tel,pin:H(b.pin),ville:b.ville,quartier:b.quartier||'',specs:b.specs||'',photo:f.photo[0].filename,cip:f.cip[0].filename,dips:f.dips.map(x=>x.filename),status:'pending',online:false});
+ meta.forEach((m,i)=>d.creas.push({id:id(),pro:pid,s:m.s,n:String(m.n).trim().slice(0,60),p:Math.round(+m.p),m:Math.min(Math.max(Math.round(+m.m)||90,10),720),img:cf[i].filename,ts:Date.now()}));
  save();r.json({ok:1})});
 app.post('/api/pro/login',(q,r)=>{const p=d.pros.find(x=>x.tel==q.body.tel&&x.pin==H(q.body.pin));p?r.json({id:p.id}):r.status(401).json({e:'Numéro ou code incorrect'})});
 app.post('/api/pro/:id/loc',(q,r)=>{const p=P(q.params.id);if(!p)return r.sendStatus(404);Object.assign(p,{lat:+q.body.lat,lng:+q.body.lng,online:!!q.body.online});save();r.json({ok:1})});
-app.get('/api/pro/:id/state',(q,r)=>{const p=P(q.params.id);if(!p)return r.sendStatus(404);
+app.get('/api/pro/:id/state',async(q,r)=>{const p=P(q.params.id);if(!p)return r.sendStatus(404);
+ if(p.packTx&&FK){try{const t=tr(await fp('/transactions/'+p.packTx));if(['approved','transferred'].includes(t.status)){p.slots=(p.slots||FREE_SLOTS)+10;delete p.packTx;save()}}catch(e){}}
  const j=d.reqs.find(x=>x.pro==p.id&&busy.includes(x.status)),net=x=>x.price-x.com+x.dep-(x.cd||0);
  const avail=p.status=='ok'&&p.online&&p.lat&&!j?d.reqs.filter(x=>x.status=='pending'&&(!x.target||x.target==p.id)&&km(p.lat,p.lng,x.lat,x.lng)<=RAY).map(x=>({id:x.id,style:x.style,adresse:x.adresse,urgent:x.urgent,dist:+km(p.lat,p.lng,x.lat,x.lng).toFixed(1),gain:net(x)})):[];
- r.json({pseudo:p.pseudo,status:p.status,online:p.online,avail,gains:d.reqs.filter(x=>x.pro==p.id&&x.status=='done').reduce((s,x)=>s+net(x),0),job:j&&{id:j.id,style:j.style,adresse:j.adresse,lat:j.lat,lng:j.lng,status:j.status,paid:!!j.paid,nom:j.nom,gain:net(j),msgs:j.msgs}})});
+ r.json({slots:p.slots||FREE_SLOTS,used:d.creas.filter(x=>x.pro==p.id&&!x.hidden).length,packPrice:PACK_PRICE,pseudo:p.pseudo,status:p.status,online:p.online,avail,gains:d.reqs.filter(x=>x.pro==p.id&&x.status=='done').reduce((s,x)=>s+net(x),0),job:j&&{id:j.id,style:j.style,adresse:j.adresse,lat:j.lat,lng:j.lng,status:j.status,paid:!!j.paid,nom:j.nom,gain:net(j),msgs:j.msgs}})});
 const tel=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('229')&&n.length>10)n=n.slice(3);if(n.length==8)n='01'+n;return n};
 const TW={sid:process.env.TWILIO_SID,tok:process.env.TWILIO_TOKEN,vs:process.env.TWILIO_VERIFY_SID},twOn=!!(TW.sid&&TW.tok&&TW.vs),OT=new Map();
 const tw=async(p,form)=>{const r=await fetch('https://verify.twilio.com/v2/Services/'+TW.vs+p,{method:'POST',headers:{Authorization:'Basic '+Buffer.from(TW.sid+':'+TW.tok).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(form)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Erreur d’envoi du SMS');return j};
@@ -90,12 +97,17 @@ app.post('/api/pro/:id/crea',(q,r,n)=>{const p=P(q.params.id);if(!p||p.status!='
  if(!q.file||!/^image\//.test(q.file.mimetype))return r.status(400).json({e:'Ajoutez une photo de votre création'});
  const pr=Math.round(+b.p),m=Math.round(+b.m)||90,nm=String(b.n||'').trim().slice(0,60);
  if(!nm||!(pr>=500&&pr<=500000)||!['F','H'].includes(b.s))return r.status(400).json({e:'Nom, Femme/Homme et prix (500 à 500 000 F) obligatoires'});
- if(d.creas.filter(x=>x.pro==p.id&&!x.hidden).length>=40)return r.status(400).json({e:'Maximum 40 créations'});
+ if(d.creas.filter(x=>x.pro==p.id&&!x.hidden).length>=(p.slots||FREE_SLOTS))return r.status(400).json({e:'Limite de '+(p.slots||FREE_SLOTS)+' réalisations atteinte : achetez +10 emplacements'});
  d.creas.push({id:id(),pro:p.id,s:b.s,n:nm,p:pr,m:Math.min(Math.max(m,10),720),img:q.file.filename,ts:Date.now()});save();r.json({ok:1})});
 app.get('/api/pro/:id/creas',(q,r)=>{if(!P(q.params.id))return r.sendStatus(404);r.json(d.creas.filter(x=>x.pro==q.params.id&&!x.hidden).map(x=>({id:x.id,n:x.n,p:x.p,s:x.s,img:'/style/c-'+x.id})))});
 app.post('/api/pro/:id/crea/:cid/del',(q,r)=>{const k=d.creas.find(x=>x.id==q.params.cid&&x.pro==q.params.id);if(k){k.hidden=true;save()}r.json({ok:1})});
 app.get('/api/admin/creas',adm,(q,r)=>r.json(d.creas.map(k=>({id:k.id,n:k.n,p:k.p,s:k.s,by:(P(k.pro)||{}).pseudo,hidden:!!k.hidden,img:'/style/c-'+k.id}))));
 app.post('/api/admin/crea/:id',adm,(q,r)=>{const k=d.creas.find(x=>x.id==q.params.id);if(k){if(q.body.del)d.creas=d.creas.filter(x=>x!==k);else k.hidden=!!q.body.hidden;save()}r.json({ok:1})});
+app.get('/api/config',(q,r)=>r.json({sms:process.env.SKIP_SMS!='1',packPrice:PACK_PRICE}));
+app.post('/api/pro/:id/pack',async(q,r)=>{const p=P(q.params.id);if(!p||p.status!='ok')return r.status(403).json({e:'Compte non validé'});
+ if(!FK){p.slots=(p.slots||FREE_SLOTS)+10;save();return r.json({added:true})}
+ try{if(!p.packTx){const t=tr(await fp('/transactions',{description:'Babgo - 10 realisations supplementaires',amount:PACK_PRICE,currency:{iso:'XOF'},callback_url:BASE+'/pro.html',customer:{firstname:p.pseudo,lastname:'Coiffeur',email:'pro-'+p.id+'@babgo.bj'}}));p.packTx=t.id;save()}
+ const k=await fp('/transactions/'+p.packTx+'/token',{});r.json({url:k.url})}catch(e){r.status(502).json({e:e.message})}});
 // ---- Appels vocaux client <-> coiffeur (WebRTC, signalisation par le serveur)
 const CALLS={};
 const callAuth=(q,r)=>{const x=R(q.params.id),w=(q.body&&q.body.who)||q.query.who,pr=(q.body&&q.body.pro)||q.query.pro;
